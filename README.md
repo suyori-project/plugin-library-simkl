@@ -1,5 +1,7 @@
 # Suyori Simkl Library Sync Plugin
 
+> **Status:** Pre-alpha plugin — paused pending Milestone 1. Verified against loopback mocks only; episode history pushes (`/sync/history`), delta deletions, and rating removal are not yet implemented. See [issue #1](https://github.com/suyori-project/plugin-library-simkl/issues/1) and the [Suyori Roadmap](https://github.com/orgs/suyori-project/projects/1).
+
 Official Simkl library synchronization plugin for [Suyori](https://github.com/suyori-project), licensed under `AGPL-3.0-or-later`.
 
 `suyori-plugin-library-simkl` bridges Simkl's REST API and OAuth 2.0 linking flow to Suyori's `LibraryPluginService` ConnectRPC contract across all three media domains (`Anime`, `Show`, and `Movie`).
