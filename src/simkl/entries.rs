@@ -33,6 +33,16 @@ struct WatchedEpisode {
     watched_at: Option<String>,
 }
 
+// Serde normally collapses a missing key and JSON null. Simkl uses null
+// for an explicit removal. Keep None for absence and reserve zero for clears.
+fn read_rating<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Option<u32>, D::Error> {
+    let value = Option::<u32>::deserialize(deserializer)?.unwrap_or_default();
+    if value > 10 {
+        return Err(serde::de::Error::custom("Invalid Simkl rating"));
+    }
+    Ok(Some(value))
+}
+
 #[derive(Deserialize)]
 pub(super) struct SimklListItem {
     seasons: Option<Vec<WatchedSeason>>,
@@ -44,7 +54,7 @@ pub(super) struct SimklListItem {
     user_rated_at: Option<String>,
     #[serde(default)]
     added_to_watchlist_at: Option<String>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "read_rating")]
     user_rating: Option<u32>,
     #[serde(default)]
     watched_episodes_count: Option<u32>,
@@ -219,6 +229,7 @@ pub(super) fn map_item_to_proto(
         watched_episodes,
         rewatch_count: 0,
         score_normalized: simkl_rating_to_normalized(item.user_rating),
+        clear_score: item.user_rating == Some(0),
         started_at: MessageField::none(),
         completed_at,
         updated_at,

@@ -77,6 +77,18 @@ struct Writes {
 
 impl Writes {
     fn plan(&mut self, index: usize, entry: &RemoteLibraryEntry) -> Option<()> {
+        if entry.clear_notes
+            || !entry.notes.is_empty()
+            || entry.clear_custom_lists
+            || !entry.custom_lists.is_empty()
+            || entry.is_private
+            || entry.rewatch_count > 0
+            || entry
+                .score_normalized
+                .is_some_and(|score| score > 100 || (entry.clear_score && score > 0))
+        {
+            return None;
+        }
         let mut task = Task::new(index, entry.external_id.as_option()?)?;
         let status = match entry.status {
             EnumValue::Known(WatchStatus::WATCH_STATUS_UNSPECIFIED) => None,
@@ -106,7 +118,7 @@ impl Writes {
                 ..task.clone()
             });
         } else {
-            if status.is_none() && entry.score_normalized.is_none() {
+            if status.is_none() && entry.score_normalized.is_none() && !entry.clear_score {
                 return None;
             }
             if let Some(status) = status {
@@ -119,7 +131,7 @@ impl Writes {
                 self.ratings.push(task.clone());
             }
         }
-        if entry.score_normalized == Some(0) {
+        if entry.clear_score || entry.score_normalized == Some(0) {
             self.clear.push(task)
         }
         Some(())
@@ -171,6 +183,7 @@ pub async fn upsert_entries(
         if let Some(&status) = outcome.status.get(&index) {
             stored.status = status.into();
         }
+        stored.clear_score = entry.clear_score || entry.score_normalized == Some(0);
         stored.score_normalized = entry
             .score_normalized
             .and_then(normalized_score_to_simkl_rating)

@@ -84,6 +84,9 @@ impl Query<'_> {
         let mut entries = Entries::new();
         for item in items {
             let entry = map_item_to_proto(item, self.domain)?;
+            if self.ratings && !entry.clear_score && entry.score_normalized.is_none() {
+                return Err(incomplete());
+            }
             let ext = entry.external_id.as_option().ok_or_else(incomplete)?;
             if entries
                 .insert((ext.provider.clone(), ext.value.clone()), entry)
