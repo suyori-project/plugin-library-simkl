@@ -1,4 +1,6 @@
 //! Exercise actual Connect requests across process and provider boundaries.
+#[path = "support/ratings.rs"]
+mod ratings;
 #[path = "support/wire.rs"]
 mod wire;
 
@@ -164,26 +166,6 @@ async fn removal_uses_a_complete_stable_snapshot_even_after_restart() {
     assert_eq!(empty["nextCursor"], CURSOR);
     assert!(empty.get("upserted").is_none());
     w.calls();
-}
-
-#[tokio::test]
-async fn rating_removal_is_separate_from_watchlist_updates() {
-    let w = Wire::new().await;
-    let mut activity = activities();
-    activity["tv_shows"]["rated_at"] = json!("2026-06-01T09:30:00Z");
-    w.queue(200, activity);
-    let mut old = shows();
-    old["shows"][0]["user_rating"] = json!(7);
-    w.queue(200, old);
-    w.queue(200, shows());
-    let result = w.delta(SHOW, CURSOR, "").await;
-    assert_eq!(result["upserted"].as_array().expect("rows").len(), 1);
-    assert!(result["upserted"][0].get("scoreNormalized").is_none());
-    assert_eq!(result["nextCursor"], "2026-06-01T09:30:00Z");
-    assert!(result.get("isFullSnapshot").is_none());
-    let calls = w.calls();
-    assert_eq!(calls[2].path, "/sync/ratings/shows");
-    assert_eq!(calls[2].query["date_from"], CURSOR);
 }
 
 #[tokio::test]
@@ -358,22 +340,4 @@ async fn oauth_uses_the_mounted_secret_and_authenticated_settings() {
     assert_eq!(calls[1].profile, "a");
     let result = w.rpc("RefreshTrackerOAuth", json!({})).await;
     assert_eq!(result["code"], "unimplemented");
-}
-
-#[tokio::test]
-async fn clearing_a_rating_is_not_a_library_deletion() {
-    let w = Wire::new().await;
-    w.queue(201, deleted());
-    let result = w
-        .library(
-            "UpsertRemoteEntries",
-            json!({"entries":[{"externalId":external(ANIME,44),"scoreNormalized":0}]}),
-        )
-        .await;
-    let calls = w.calls();
-    assert_eq!(calls.len(), 1);
-    assert_eq!(calls[0].path, "/sync/ratings/remove");
-    assert_eq!(calls[0].data, json!({"shows":[{"ids":{"simkl":44}}]}));
-    assert_eq!(result["saved"][0]["externalId"]["value"], "44");
-    assert!(result["saved"][0].get("scoreNormalized").is_none());
 }

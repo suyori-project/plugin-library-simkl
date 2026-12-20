@@ -9,7 +9,7 @@ This plugin is pre-alpha. The [wire tests](tests/fixtures/README.md) use a local
 - Anime, shows and movies use separate [watchlists](https://api.simkl.org/conventions/list-statuses). Movies support planned, completed and dropped. Shows and anime also support watching and paused. Rewatch sessions are unsupported.
 - Episode updates preserve season and episode numbers. Anime can also use a sequential count. For shows, send the actual episode references because a count alone cannot identify the season.
 - The plugin checks [activities](https://api.simkl.org/guides/sync) before pulling changes. It reads rating changes separately and returns a complete snapshot after removals so Core can detect deleted entries. If a paged pull becomes stale, restart it from the last completed cursor.
-- Removing an entry clears its rating and watch history. A score of zero clears only the rating. Omit the score to leave it unchanged.
+- Removing an entry clears its rating and watch history. Use `clear_score` or a score of zero to clear only the rating. An omitted score leaves the previous rating unchanged. A [null user rating](https://api.simkl.org/api-reference/simkl/get-user-ratings) confirms removal.
 - Account linking uses [Simkl AUTH V1](https://api.simkl.org/api-reference/auth-v1) app credentials. This flow has no refresh grant. AUTH V2 credentials require a different authorization flow.
 
 ## Configuration
