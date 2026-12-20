@@ -221,6 +221,16 @@ fn validate_http_url(field: &'static str, raw: &str) -> Result<Url, SimklConfigE
             });
         }
     }
+    if !parsed.username().is_empty()
+        || parsed.password().is_some()
+        || parsed.query().is_some()
+        || parsed.fragment().is_some()
+    {
+        return Err(SimklConfigError::InvalidUrl {
+            field,
+            reason: "endpoint must not contain credentials, a query or a fragment".into(),
+        });
+    }
     if parsed.host_str().is_none() {
         return Err(SimklConfigError::InvalidUrl {
             field,
