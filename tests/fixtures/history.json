@@ -1,0 +1,28 @@
+{
+  "added": {
+    "movies": 0,
+    "shows": 0,
+    "episodes": 2,
+    "statuses": [
+      {
+        "request": {
+          "ids": {
+            "simkl": 2090
+          },
+          "type": "show",
+          "rating": null
+        },
+        "response": {
+          "status": "watching",
+          "simkl_type": "tv",
+          "anime_type": null
+        }
+      }
+    ]
+  },
+  "not_found": {
+    "movies": [],
+    "shows": [],
+    "episodes": []
+  }
+}

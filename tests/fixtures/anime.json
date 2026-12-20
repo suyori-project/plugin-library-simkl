@@ -1,0 +1,27 @@
+{
+  "anime": [
+    {
+      "added_to_watchlist_at": "2026-05-15T00:13:09Z",
+      "last_watched_at": "2026-05-15T00:13:09Z",
+      "user_rated_at": null,
+      "user_rating": null,
+      "status": "completed",
+      "last_watched": null,
+      "next_to_watch": null,
+      "watched_episodes_count": 26,
+      "total_episodes_count": 26,
+      "not_aired_episodes_count": 0,
+      "show": {
+        "ids": {
+          "simkl": 37089,
+          "mal": "1",
+          "anidb": "23"
+        }
+      },
+      "anime_type": "tv",
+      "mapped_tvdb_seasons": [
+        1
+      ]
+    }
+  ]
+}
