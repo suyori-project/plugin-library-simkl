@@ -41,10 +41,10 @@ pub(super) fn history(entry: &RemoteLibraryEntry, domain: SimklDomain) -> Option
                 {
                     return None;
                 }
-                (1, episode.absolute_number.unwrap_or(episode.episode_number))
+                (1, episode.absolute_number.or(episode.episode_number)?)
             }
-            _ if special && episode.season_number.is_none() => (0, episode.episode_number),
-            _ => (episode.season_number?, episode.episode_number),
+            _ if special && episode.season_number.is_none() => (0, episode.episode_number?),
+            _ => (episode.season_number?, episode.episode_number?),
         };
         if number == 0 || (special && season != 0) {
             return None;

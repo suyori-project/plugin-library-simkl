@@ -178,7 +178,7 @@ pub(super) fn map_item_to_proto(
                 EpisodeKind::EPISODE_KIND_REGULAR
             }),
             season_number: Some(season),
-            episode_number,
+            episode_number: Some(episode_number),
             absolute_number: (domain == SimklDomain::Anime && season == 1)
                 .then_some(episode_number),
             ..Default::default()

@@ -37,9 +37,30 @@ async fn service_reports_actual_gateway_state_and_recovers() {
         w.rpc("GetManifest", json!({})).await["manifest"]["id"],
         "library_simkl"
     );
+    let caps = &w.rpc("GetLibraryCapabilities", json!({})).await["capabilities"];
+    assert_eq!(caps["supportsEpisodeGranularity"], true);
+    assert_eq!(caps["nativeIdProvider"], "simkl");
     assert_eq!(
-        w.rpc("GetLibraryCapabilities", json!({})).await["capabilities"]["supportsEpisodeGranularity"],
-        true
+        caps["supportedIdProviders"],
+        json!([
+            "simkl",
+            "simkl_id",
+            "mal",
+            "anilist",
+            "anidb",
+            "imdb",
+            "tmdb",
+            "tvdb",
+            "themoviedb",
+            "thetvdb",
+            "myanimelist",
+            "mal_id",
+            "anilist_id",
+            "anidb_id",
+            "imdb_id",
+            "tmdb_id",
+            "tvdb_id"
+        ])
     );
     for (code, expected) in [
         (401, "HEALTH_STATE_HEALTHY"),

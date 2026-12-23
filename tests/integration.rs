@@ -96,6 +96,32 @@ async fn simkl_three_domain_separation_watermark_pull_delta_upsert_delete_and_oa
     assert!(caps.supports_oauth_linking);
     assert_eq!(caps.score_max, 10);
     assert!((caps.score_step - 1.0).abs() < f32::EPSILON);
+    assert_eq!(caps.native_id_provider, "simkl");
+    assert_eq!(
+        caps.supported_id_providers,
+        vec![
+            "simkl",
+            "simkl_id",
+            "mal",
+            "anilist",
+            "anidb",
+            "imdb",
+            "tmdb",
+            "tvdb",
+            "themoviedb",
+            "thetvdb",
+            "myanimelist",
+            "mal_id",
+            "anilist_id",
+            "anidb_id",
+            "imdb_id",
+            "tmdb_id",
+            "tvdb_id",
+        ]
+        .into_iter()
+        .map(str::to_owned)
+        .collect::<Vec<_>>()
+    );
 
     let auth = TrackerAuthContext {
         account_handle: "simkl_tester".into(),
