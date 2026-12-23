@@ -49,6 +49,29 @@ impl LibraryPluginService for SimklLibraryPlugin {
                 && self.inner.config.client_id.is_some(),
             score_max: 10,
             score_step: 1.0,
+            native_id_provider: simkl::SIMKL_PROVIDER.to_owned(),
+            supported_id_providers: vec![
+                "simkl",
+                "simkl_id",
+                "mal",
+                "anilist",
+                "anidb",
+                "imdb",
+                "tmdb",
+                "tvdb",
+                "themoviedb",
+                "thetvdb",
+                "myanimelist",
+                "mal_id",
+                "anilist_id",
+                "anidb_id",
+                "imdb_id",
+                "tmdb_id",
+                "tvdb_id",
+            ]
+            .into_iter()
+            .map(str::to_owned)
+            .collect(),
             ..Default::default()
         };
 
